@@ -1,23 +1,21 @@
-# AI build log
+# AI development log
 
-This log describes the work in this repository's creation session. The person submitting it should review the code and update this account to reflect any later work.
+This repository was developed using OpenAI Codex (GPT-6) in the local workspace. Codex analyzed the assignment PDF, generated the TypeScript implementation, prepared project documentation, and assisted with verification and debugging.
 
-## Tools and work
+The agent used AI for backend architecture, Express API development, provider integrations, request validation, database schema design, transaction handling, budget enforcement, and documentation. Official provider and ORM documentation was referenced to validate implementation decisions.
 
-Codex, running GPT-6, read the take-home PDF, generated the FastAPI service, SQLAlchemy models, tests, Dockerfile, Render Blueprint, and documentation. It used provider and Render documentation to check chat usage fields, retry guidance, and Blueprint database/secret wiring. Tests were run with a mocked provider rather than a real provider credential.
+During budget implementation, the agent evaluated different approaches and implemented conservative preflight cost estimation with PostgreSQL row-level locking. This prevents concurrent requests using the same API key from independently consuming the remaining budget. Actual token usage and estimated costs are recorded transactionally after successful provider execution.
 
-## An AI mistake I caught
+The agent integrated Groq as the primary provider and Google Gemini as the fallback provider. It researched provider APIs, model compatibility, rate limits, and pricing. The provider abstraction keeps integrations modular, while reference pricing rates support estimated spending calculations in USD and INR.
 
-The first generated provider loop retried timeouts. That is misleading resilience for a non-idempotent LLM call: a read timeout does not prove the provider stopped processing, so a retry can produce two billable completions. Review of the call path caught this; the timeout branch now returns 504 without retrying, and a test verifies one upstream attempt.
+During Gemini fallback debugging, the agent identified a model availability issue with `gemini-2.5-flash` and verified a successful direct API response using `gemini-3.5-flash-lite`. It updated the configuration and improved provider error handling and fallback tests.
 
-## A suggestion I overrode
+The agent also implemented secure API key generation and SHA-256 hashing, administrative authentication, environment-based configuration, and sensitive-data redaction in application logs.
 
-The assignment allowed cost-based budgets. I chose a request-count cap instead of a cost cap because actual token cost is known only after the call, while a request can be reserved atomically before forwarding. The service still reports estimated cost, but does not present that estimate as a hard spending guarantee.
+For usage accounting, the agent chose synchronous transactional logging over asynchronous logging. This ensures spending updates and usage records are committed together before a successful response is returned.
 
-## Keeping control of generated code
+The agent generated and executed automated tests covering authentication, budget enforcement, provider fallback, usage tracking, error handling, and concurrent requests. Real PostgreSQL/Neon integration tests verified row-level locking and independent API key concurrency.
 
-I checked the authentication path to ensure provider credentials are read only from server configuration and virtual keys are stored as hashes. I reviewed the conditional SQL update that enforces the cap, then ran a concurrent test with one remaining request. I inspected the exact provider payload, retry statuses, timeout behavior, and usage calculation; the tests use a fake provider so they cannot accidentally spend money.
+Final verification reported 15 passing unit tests, 4 passing PostgreSQL integration tests, a successful TypeScript build, zero production dependency vulnerabilities, and successful test-data cleanup.
 
-## What I learned
-
-The provider's chat-completions usage fields (`prompt_tokens` and `completion_tokens`) and Render Blueprint's database and secret references were verified from current documentation while building the project. I used those references to keep the spend calculation and deployment configuration explicit rather than relying on memory.
+The agent also prepared README.md, DECISIONS.md, AI-LOG.md, and Render deployment configuration to document the implementation, architectural decisions, and setup process.
