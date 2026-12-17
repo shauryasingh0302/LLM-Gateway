@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: rentok-llm-gateway
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rentok-gateway-db
+          property: connectionString
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: PROVIDER_API_KEY
+        sync: false
+      - key: PROVIDER_BASE_URL
+        value: https://api.openai.com/v1
+      - key: MODEL
+        value: gpt-5.4-mini
+      - key: INPUT_USD_PER_MILLION
+        value: "0.75"
+      - key: OUTPUT_USD_PER_MILLION
+        value: "4.50"
+databases:
+  - name: rentok-gateway-db
+    plan: free
